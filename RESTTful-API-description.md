@@ -60,7 +60,7 @@ A really short version of an overview for the RESTful Web API could be:
 
 ---
 
-:pencil2: *# Resume Verifier Web API
+:pencil2: # Resume Verifier Web API
 
 The **Resume Verifier Web API** offers functionality to create, manage, and verify professional resumes through a third-party authentication system. The API enables users to build structured resumes where work experiences can be independently verified by former colleagues or supervisors via secure email-based verification workflows.
 
@@ -107,7 +107,7 @@ This section is important because it outlines the concepts that you will later i
 
 ---
 
-:pencil2: *# Resume Verifier API - Core Concepts
+:pencil2: # Resume Verifier API - Core Concepts
 
 The Resume Verifier API is built around five main concepts:
 
@@ -153,7 +153,7 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-:pencil2: *
+:pencil2: 
 # Resume Verifier API Clients and Services
 
 ## Client 1: Resume Builder Web Application (Human-Usable Client)
@@ -248,7 +248,7 @@ The service makes multiple API calls to gather all necessary data:
 `GET /api/projects/{projectId}/experiences` - Fetches all work experiences with their verification status  
 For each verified experience, calls `GET /api/experiences/{experienceId}/verification-requests?status=verified` to retrieve verifier details (name, position, comment) for inclusion in the PDF
 
-*
+
 
 
 
@@ -270,7 +270,7 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 
 
-:pencil2: *Similar API: Checkr API (Employment Verification Service)
+:pencil2: #Similar API: Checkr API (Employment Verification Service)
 
 **URL:** [https://docs.checkr.com/](https://docs.checkr.com/)
 

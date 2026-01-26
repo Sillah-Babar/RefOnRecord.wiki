@@ -270,7 +270,7 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 
 
-:pencil2: *# Similar API: Checkr API (Employment Verification Service)
+:pencil2: *Similar API: Checkr API (Employment Verification Service)
 
 **URL:** [https://docs.checkr.com/](https://docs.checkr.com/)
 

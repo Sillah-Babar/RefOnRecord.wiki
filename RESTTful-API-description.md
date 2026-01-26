@@ -134,7 +134,7 @@ One User can have zero or more active Sessions (1:N)
 
 ## Diagram
 
-![Resume Verifier API - Core Concepts](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=BAld6w)
+[Diagram](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=e3XPbx)
 
 *
 

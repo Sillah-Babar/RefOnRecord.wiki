@@ -136,7 +136,6 @@ One User can have zero or more active Sessions (1:N)
 
 [Diagram](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=e3XPbx)
 
-*
 
 ---
 
@@ -154,7 +153,102 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-:pencil2: **
+:pencil2: *
+# Resume Verifier API Clients and Services
+
+## Client 1: Resume Builder Web Application (Human-Usable Client)
+
+**Functionality Provided:**  
+A single-page application (SPA) that provides an intuitive drag-and-drop interface for job seekers to create, customize, and share professional resumes with built-in verification workflows.
+
+**How It Uses the Web API:**  
+The web application is a comprehensive client that utilizes nearly all API endpoints:
+
+**User Management:**  
+When a new user arrives, the app calls `POST /api/auth/register` with email, username, and password to create an account. Returning users authenticate via `POST /api/auth/login`, which returns a JWT token stored in the browser's memory (not localStorage for security). The app includes this token in the Authorization header of all subsequent requests.
+
+**Resume Project Management:**  
+After login, the app fetches all user's resumes by calling `GET /api/users/{userId}/projects`, displaying them as cards on a dashboard. When creating a new resume, it calls `POST /api/projects` with the project name and template style. Users can update resume details (LinkedIn URL, phone number, current company) via `PUT /api/projects/{projectId}` and delete unwanted resumes with `DELETE /api/projects/{projectId}`.
+
+**Experience Management:**  
+Within a resume editor, users add work experiences by calling `POST /api/projects/{projectId}/experiences` with company name, position, dates, and description. The app displays all experiences for a project by calling `GET /api/projects/{projectId}/experiences`. Users can edit experiences via `PUT /api/experiences/{experienceId}` or remove them with `DELETE /api/experiences/{experienceId}`.
+
+**Verification Workflow:**  
+When a user wants to verify an experience, they click a "Request Verification" button which opens a modal to enter verifier details (name, position, email). The app then calls `POST /api/experiences/{experienceId}/verification-requests` with this data. The API creates a verification request and triggers the email service (separate microservice) to send the verification email. The app periodically polls `GET /api/experiences/{experienceId}/verification-requests` to check if the verifier has responded and updates the UI to show verified/rejected status with any comments.
+
+**Resume Sharing:**  
+Users can share their resume by clicking a "Share" button, which calls `POST /api/projects/{projectId}/shares` with optional recipient email and custom message. The API returns a share token, and the app displays a shareable link like `https://resumeverifier.com/view/{shareToken}`. If the user provided an email, the API coordinates with the email service to send the link directly.
+
+**Public Resume Viewing:**  
+When someone opens a share link, the app calls `GET /api/shares/{shareToken}` to retrieve the complete resume data (project details, all experiences with verification status, verifier comments). The API increments the view count automatically. The app renders this as a read-only, professionally formatted resume page.
+
+**Example User Flow:**  
+User registers → `POST /api/auth/register`  
+Creates "Software Engineer Resume" → `POST /api/projects`  
+Adds experience at "Google" → `POST /api/projects/123/experiences`  
+Requests verification from manager → `POST /api/experiences/456/verification-requests`  
+Shares with recruiter → `POST /api/projects/123/shares` → receives link  
+Recruiter opens link → `GET /api/shares/abc123token`
+
+---
+
+## Service 2: Background Verification Reminder Service (Machine-to-Machine Service)
+
+**Functionality Provided:**  
+An automated microservice that monitors pending verification requests and sends reminder emails to verifiers who haven't responded within a specified timeframe (e.g., 7 days), increasing verification completion rates.
+
+**How It Uses the Web API:**  
+This service operates independently without human interaction:
+
+**Scheduled Polling:**  
+Every 15 min, a cron job triggers the service to call `GET /api/verification-requests?status=pending&olderThan=7days` to retrieve all verification requests that are still pending and were sent more than 7 days ago.
+
+**Filtering Unreminded Requests:**  
+The service maintains its own database of which requests have already received reminder emails. It cross-references the API results against this database to identify requests that haven't been reminded yet.
+
+**Fetching Complete Request Details:**  
+For each unreminded request, the service calls `GET /api/verification-requests/{requestId}` to retrieve complete details including the verifier's email, name, the verification token, and the associated experience details.
+
+**Fetching Context Information:**  
+To provide context in the reminder email, the service calls `GET /api/experiences/{experienceId}` to get the company name and position title, and `GET /api/projects/{projectId}` to get the resume owner's name.
+
+**Sending Reminder Email:**  
+Using the gathered information, the service composes a reminder email with a message like:  
+*"You received a verification request 7 days ago from [User Name] regarding their role as [Position] at [Company]. Please take a moment to verify: [link with token]"*.  
+The service sends this through its own email infrastructure (SendGrid, SES, etc.).
+
+**Recording Reminder Sent:**  
+After successfully sending the reminder, the service records this in its own database to avoid sending duplicate reminders.
+
+**Additional Functionality:**  
+The service also handles expiration management: It queries `GET /api/verification-requests?status=pending&expired=true` to find requests where the token has expired (typically after 30 days). It then calls `PATCH /api/verification-requests/{requestId}` with `{status: "expired"}` to update the status, allowing users to send fresh verification requests if needed.
+
+**Value Provided:**  
+This service increases verification completion rates by 30-40% (typical in email reminder systems), improves user satisfaction by automating follow-ups, and maintains data hygiene by marking expired requests. It demonstrates how the API enables automated workflow management without requiring modifications to the core API logic.
+
+---
+
+## Service 3: PDF Generation and Export Service (Machine-to-Machine Service)
+
+**Functionality Provided:**  
+A dedicated microservice that transforms resume data from the Resume Verifier API into professionally formatted, downloadable PDF documents. The service supports multiple template formats (Classic, Modern, Minimal) and handles the complex task of document generation, typography, layout optimization, and verification badge rendering.
+
+**How It Uses the Web API:**  
+This service acts as a document rendering engine that consumes resume data and produces print-ready PDFs:
+
+**Receiving Export Requests:**  
+The service exposes its own endpoint (e.g., `POST /pdf-service/generate`) that accepts requests containing a resume project ID and desired template format. These requests typically originate from the main web application when users click "Download as PDF" or "Export Resume".
+
+**Authentication and Authorization:**  
+When receiving an export request, the service includes the user's authentication token (received from the web app) and calls `GET /api/projects/{projectId}` with the Authorization header. This ensures that only the resume owner or someone with a valid share token can generate PDFs of a resume, maintaining access control.
+
+**Fetching Complete Resume Data:**  
+The service makes multiple API calls to gather all necessary data:  
+`GET /api/projects/{projectId}` - Retrieves basic project information (name, contact details, LinkedIn URL, education details, employment status)  
+`GET /api/projects/{projectId}/experiences` - Fetches all work experiences with their verification status  
+For each verified experience, calls `GET /api/experiences/{experienceId}/verification-requests?status=verified` to retrieve verifier details (name, position, comment) for inclusion in the PDF
+
+*
 
 
 
@@ -176,16 +270,71 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 
 
-:pencil2: *Write your text here*
+:pencil2: *# Similar API: Checkr API (Employment Verification Service)
+
+**URL:** [https://docs.checkr.com/](https://docs.checkr.com/)
+
+**Functionality Provided:**  
+Checkr is a background check platform that provides APIs for employment verification, identity verification, and criminal background checks. The Checkr API allows clients to programmatically create verification requests, retrieve verification reports, and manage candidate consent workflows.
+
+**Key features of the Checkr API include:**  
+- Candidate Management: Create and manage candidate profiles with personal information  
+- Background Check Requests: Initiate various types of background checks (employment verification, education verification, criminal records, motor vehicle records)  
+- Report Retrieval: Fetch completed verification reports with detailed findings  
+- Webhook Notifications: Receive real-time updates when verification status changes  
+- Document Upload: Allow candidates to upload supporting documents (W2s, pay stubs)  
+
+**The API uses RESTful endpoints like:**  
+- `POST /v1/candidates` - Create a new candidate  
+- `POST /v1/invitations` - Send verification request to a candidate  
+- `GET /v1/reports/{id}` - Retrieve a completed verification report  
+- `POST /v1/screenings` - Initiate a background screening  
+
+**API Classification:**  
+The Checkr API is a CRUD-style RESTful API with some hypermedia elements.
+
+**Justification:**  
+- **RESTful Resource Design:** The API exposes clear resources (candidates, reports, screenings, invitations) accessible via standard HTTP methods (GET, POST, PATCH, DELETE)  
+- **CRUD Operations:** Most endpoints follow standard Create-Read-Update-Delete patterns (e.g., creating candidates, retrieving reports, updating candidate information)  
+- **JSON Representations:** All resources are represented as JSON objects with consistent structure  
+- **Stateless Operations:** Each request contains all necessary information (authenticated via API key in headers)  
+- **Limited Hypermedia:** While primarily CRUD-focused, some responses include URLs to related resources (e.g., a candidate response includes a URL to their reports), showing some HATEOAS influence, but it doesn't fully embrace hypermedia-driven workflows  
+- **Not Pure RPC:** Unlike RPC APIs, Checkr uses resource-oriented URLs (`/candidates`, `/reports`) rather than action-oriented endpoints (`/createCandidate`, `/fetchReport`)  
+
+**The API is not "pure REST" or "hypermedia-driven" because:**  
+- It doesn't provide comprehensive link relations for state transitions  
+- Clients need prior knowledge of URL structures rather than discovering them through links  
+- Documentation is required to understand available operations rather than the API being self-descriptive  
+
+---
+
+## Example Client Using This API: Greenhouse (Applicant Tracking System)
+
+Greenhouse is a popular recruiting platform that integrates with Checkr's API to streamline background checks during the hiring process.
+
+**How Greenhouse Uses the Checkr API:**  
+- **Automated Check Initiation:** When a candidate reaches the "Offer Extended" stage in Greenhouse, the platform automatically calls `POST /v1/candidates` to create a candidate profile in Checkr, then calls `POST /v1/invitations` to send a background check request to the candidate's email.  
+- **Status Monitoring:** Greenhouse registers a webhook URL with Checkr (via `POST /v1/webhooks`) to receive real-time updates. When Checkr completes a background check, it sends a webhook notification to Greenhouse, which automatically updates the candidate's status in the recruiting pipeline.  
+- **Report Viewing:** Recruiters can view background check results directly within the Greenhouse interface. When they click "View Background Check", Greenhouse calls `GET /v1/reports/{reportId}` and displays the results in a formatted panel without requiring the recruiter to log into Checkr separately.  
+- **Compliance Management:** Greenhouse uses `GET /v1/screenings/{id}` to retrieve screening metadata and ensure compliance with FCRA (Fair Credit Reporting Act) requirements, automatically storing consent forms and adverse action notices.  
+
+**Value to Greenhouse Users:**  
+This integration eliminates manual data entry, reduces time-to-hire by 3-5 days, ensures compliance with background check regulations, and provides hiring managers with a unified dashboard for all candidate information.
+*
 
 ---
 
 
 ## Resources allocation
-|**Task** | **Student**|**Estimated time**|
-|:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+# Task Breakdown
+
+| Task                           | Student        | Estimated Time |
+|--------------------------------|----------------|----------------|
+| API Overview & Description      | Sillah Babar   | 3 hours        |
+| Main Concepts & Diagram         | Faisal Khan    | 4 hours        |
+| API Uses - Client Description   | Sillah Babar   | 3 hours        |
+| API Uses - Service Description  | Faisal Khan    | 2 hours        |
+| Related Work Research           | Fajr Naveed    | 4 hours        |
+| Review & Final Editing          | All team members | 2 hours      |
+
+**Total Estimated Time:** 18 hours

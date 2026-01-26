@@ -326,7 +326,6 @@ This integration eliminates manual data entry, reduces time-to-hire by 3-5 days,
 
 
 ## Resources allocation
-# Task Breakdown
 
 | Task                           | Student        | Estimated Time |
 |--------------------------------|----------------|----------------|

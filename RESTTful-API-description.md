@@ -60,7 +60,25 @@ A really short version of an overview for the RESTful Web API could be:
 
 ---
 
-:pencil2: *Write your description here*
+:pencil2: *# Resume Verifier Web API
+
+The **Resume Verifier Web API** offers functionality to create, manage, and verify professional resumes through a third-party authentication system. The API enables users to build structured resumes where work experiences can be independently verified by former colleagues or supervisors via secure email-based verification workflows.
+
+The main functionality exposed includes:  
+- User registration and authentication  
+- Resume project management (CRUD operations)  
+- Work experience management with verification requests  
+- Secure resume sharing through token-based links  
+
+This API exists as a core component of a larger professional credentialing ecosystem. In this architecture:  
+
+- **Email Service:** A separate microservice consumes verification requests from the API and handles actual email delivery to verifiers using providers like SendGrid or Amazon SES  
+- **PDF Generation Service:** Converts resume data (fetched from the API) into professionally formatted PDF documents in various templates  
+- **Frontend Web Application:** A React/Vue SPA that provides the user interface for resume creation, consuming all CRUD endpoints  
+- **Chrome Extension:** Integrates with LinkedIn profiles, cross-referencing work experiences against verified data in the API  
+
+The Resume Verifier API is responsible solely for maintaining the integrity of resume data, managing verification state, and providing secure access control through share tokens. Other components in the ecosystem rely on this API as the single source of truth for verified professional credentials.
+*
 
 ---
 

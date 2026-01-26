@@ -134,7 +134,7 @@ One User can have zero or more active Sessions (1:N)
 
 ## Diagram
 
-![Resume Verifier API - Core Concepts](![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=BAld6w))
+![Resume Verifier API - Core Concepts](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=BAld6w)
 
 *
 
@@ -154,7 +154,7 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-:pencil2: *Write your text here*
+:pencil2: **
 
 
 

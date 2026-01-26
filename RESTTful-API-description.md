@@ -107,7 +107,36 @@ This section is important because it outlines the concepts that you will later i
 
 ---
 
-:pencil2: *Write your text here and draw the diagram*
+:pencil2: *# Resume Verifier API - Core Concepts
+
+The Resume Verifier API is built around five main concepts:
+
+**User:** Represents a registered account holder in the system. Each user has unique credentials (email, username, password), contact information (phone number), and account metadata (tier level: normal or premium, creation date). A user can own multiple resume projects and manages their own authentication sessions. Users are the primary actors who create and control access to their professional information.
+
+**Resume Project:** A complete resume instance owned by a user. Each project has a unique name, follows a specific template style (classic, modern, minimal), and contains both static information (phone number, social media links like LinkedIn, GitHub, personal website) and dynamic sections. Dynamic information includes current employment status (employed/unemployed, current company) and education details stored as structured JSON. A user can create multiple resume projects (e.g., one for software engineering roles, another for project management). Each resume project may contain zero or more work experiences.
+
+**Experience:** Represents a single work history entry within a resume project. Each experience records the position title, employment duration (start date and end date, where end date is null for current positions), and a description of responsibilities. Critically, each experience has a verification status that can be: not_requested (default), pending (verification email sent but not responded), verified (confirmed by verifier), or rejected (denied by verifier). An experience may have zero or more verification requests associated with it.
+
+**Verification Request:** A pending or completed request to authenticate a work experience. When created, it contains the verifier's information (name, position title, and work email address), a unique cryptographic verification token (used in the email link), the request timestamp, and expiration date for the token. Once a verifier responds, the request captures their decision (verified/rejected), optional comment explaining their decision, and response timestamp. Each verification request is linked to exactly one experience. The verification token ensures that only the intended verifier can respond to the request, providing security against fraudulent verifications.
+
+**Share Link:** A secure, shareable access token that grants external users (recruiters, hiring managers) ability to view a resume project without requiring authentication. Each share link is associated with one resume project and contains a unique share token, optional recipient email address (for tracking), access type (view-only or edit permissions for premium users), and optional expiration date. Share links may also include custom email subject and message content if the resume owner chooses to send it directly via the API. The API tracks view count for analytics purposes.
+
+**Session:** Manages user authentication state. Each session is tied to a user account and contains an authentication token (JWT or similar), creation and expiration timestamps. Sessions enable stateless authentication across multiple client requests.
+
+**Relationships:**  
+One User can own zero or more Resume Projects (1:N)  
+One Resume Project contains zero or more Experiences (1:N)  
+One Experience can have zero or more Verification Requests (1:N)  
+One Resume Project can have zero or more Share Links (1:N)  
+One User can have zero or more active Sessions (1:N)
+
+---
+
+## Diagram
+
+![Resume Verifier API - Core Concepts](![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQClaA0qb1jGSIOCc4zm3JLRAcCGa-mI1qvmxLGMm6P-Q6M?e=BAld6w))
+
+*
 
 ---
 

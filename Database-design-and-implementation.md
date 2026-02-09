@@ -284,7 +284,7 @@ This section describes the complete database structure for the Resume Verifier A
 ### 6. Template (Standalone)
 - **No foreign key relationships** - standalone reference table for template metadata
 
-![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=JxMJ9d)
+![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=rTswfb)
 ## Database Constraints
 
 ### Check Constraints

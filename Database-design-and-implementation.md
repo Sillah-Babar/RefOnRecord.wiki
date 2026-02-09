@@ -248,7 +248,7 @@ This section describes the complete database structure for the Resume Verifier A
 
 ✏️ **ERD Diagram showing all table relationships:**
 
-<img width="2427" height="1804" alt="Blank diagram" src="https://github.com/user-attachments/assets/acfc99d1-318c-4359-a6b1-716278d64b3b" />
+<img width="3000" height="1804" alt="Blank diagram" src="https://github.com/user-attachments/assets/acfc99d1-318c-4359-a6b1-716278d64b3b" />
 cfi4um9KxdxZ/view?usp=sharing)
 
 *Entity Relationship Diagram created using dbdesigner.net*
@@ -285,7 +285,6 @@ cfi4um9KxdxZ/view?usp=sharing)
 ### 6. Template (Standalone)
 - **No foreign key relationships** - standalone reference table for template metadata
 
-![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=rTswfb)
 ## Database Constraints
 
 ### Check Constraints

@@ -1,4 +1,4 @@
-# Database Design and Implementation
+``# Database Design and Implementation
 
 *Ivan Sanchez Milara edited this page on Jan 24, 2023 · 27 revisions*
 
@@ -284,9 +284,7 @@ This section describes the complete database structure for the Resume Verifier A
 ### 6. Template (Standalone)
 - **No foreign key relationships** - standalone reference table for template metadata
 
-![alt]https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=JxMJ9d
----
-[text](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=JxMJ9d)
+![alt](https://unioulu-my.sharepoint.com/:i:/g/personal/sbabar25_student_oulu_fi/IQBuwZh0GVUaSqtUUIqS7mlFARvozrf3NNnsynS1iRQTGms?e=JxMJ9d)
 ## Database Constraints
 
 ### Check Constraints

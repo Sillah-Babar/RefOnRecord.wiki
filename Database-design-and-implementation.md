@@ -251,8 +251,6 @@ This section describes the complete database structure for the Resume Verifier A
 <img width="3000" height="1804" alt="Blank diagram" src="https://github.com/user-attachments/assets/acfc99d1-318c-4359-a6b1-716278d64b3b" />
 
 
-*Entity Relationship Diagram created using dbdesigner.net*
-
 ---
 
 ## Relationships Summary

@@ -248,7 +248,7 @@ This section describes the complete database structure for the Resume Verifier A
 
 ✏️ **ERD Diagram showing all table relationships:**
 
-![Resume Builder App ERD](Blank_diagram.png)
+![alt](https://drive.google.com/file/d/1ihUutFgL1Jbxs6wGJsdScfi4um9KxdxZ/view?usp=sharing)
 
 *Entity Relationship Diagram created using dbdesigner.net*
 

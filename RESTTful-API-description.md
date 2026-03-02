@@ -73,9 +73,8 @@ The main functionality exposed includes:
 This API exists as a core component of a larger professional credentialing ecosystem. In this architecture:  
 
 - **Email Service:** A separate microservice consumes verification requests from the API and handles actual email delivery to verifiers using providers like SendGrid or Amazon SES  
-- **PDF Generation Service:** Converts resume data (fetched from the API) into professionally formatted PDF documents in various templates  
 - **Frontend Web Application:** A React/Vue SPA that provides the user interface for resume creation, consuming all CRUD endpoints  
-- **Chrome Extension:** Integrates with LinkedIn profiles, cross-referencing work experiences against verified data in the API  
+
 
 The Resume Verifier API is responsible solely for maintaining the integrity of resume data, managing verification state, and providing secure access control through share tokens. Other components in the ecosystem rely on this API as the single source of truth for verified professional credentials.
 *
@@ -227,29 +226,6 @@ The service also handles expiration management: It queries `GET /api/verificatio
 This service increases verification completion rates by 30-40% (typical in email reminder systems), improves user satisfaction by automating follow-ups, and maintains data hygiene by marking expired requests. It demonstrates how the API enables automated workflow management without requiring modifications to the core API logic.
 
 ---
-
-## Service 3: PDF Generation and Export Service (Machine-to-Machine Service)
-
-**Functionality Provided:**  
-A dedicated microservice that transforms resume data from the Resume Verifier API into professionally formatted, downloadable PDF documents. The service supports multiple template formats (Classic, Modern, Minimal) and handles the complex task of document generation, typography, layout optimization, and verification badge rendering.
-
-**How It Uses the Web API:**  
-This service acts as a document rendering engine that consumes resume data and produces print-ready PDFs:
-
-**Receiving Export Requests:**  
-The service exposes its own endpoint (e.g., `POST /pdf-service/generate`) that accepts requests containing a resume project ID and desired template format. These requests typically originate from the main web application when users click "Download as PDF" or "Export Resume".
-
-**Authentication and Authorization:**  
-When receiving an export request, the service includes the user's authentication token (received from the web app) and calls `GET /api/projects/{projectId}` with the Authorization header. This ensures that only the resume owner or someone with a valid share token can generate PDFs of a resume, maintaining access control.
-
-**Fetching Complete Resume Data:**  
-The service makes multiple API calls to gather all necessary data:  
-`GET /api/projects/{projectId}` - Retrieves basic project information (name, contact details, LinkedIn URL, education details, employment status)  
-`GET /api/projects/{projectId}/experiences` - Fetches all work experiences with their verification status  
-For each verified experience, calls `GET /api/experiences/{experienceId}/verification-requests?status=verified` to retrieve verifier details (name, position, comment) for inclusion in the PDF
-
-
-
 
 
 ## Related work

@@ -120,7 +120,7 @@ The Resume Verifier API is built around five main concepts:
 
 **Share Link:** A secure, shareable access token that grants external users (recruiters, hiring managers) ability to view a resume project without requiring authentication. Each share link is associated with one resume project and contains a unique share token, optional recipient email address (for tracking), access type (view-only or edit permissions for premium users), and optional expiration date. Share links may also include custom email subject and message content if the resume owner chooses to send it directly via the API. The API tracks view count for analytics purposes.
 
-**Session:** Manages user authentication state. Each session is tied to a user account and contains an authentication token (JWT or similar), creation and expiration timestamps. Sessions enable stateless authentication across multiple client requests.
+**Session:** Manages user authentication state. Each session is tied to a user account and contains an authentication token (JWT or similar), creation and expiration timestamps.
 
 **Relationships:**  
 One User can own zero or more Resume Projects (1:N)  

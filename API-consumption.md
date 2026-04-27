@@ -252,7 +252,42 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2: *Write your description here*
+:pencil2: *The **Verification Reminder Service** (`reminder_service/service.py`) is an
+autonomous microservice that runs as a separate process alongside the main
+RefOnRecord API. It has no user interface and is never called by the client
+directly.
+
+**Goals**
+
+1. **Reminder emails** — periodically polls the main API for verification
+   requests that have been `pending` for more than a configurable number of
+   days (default: 7). For each unseen request it sends a reminder email to
+   the verifier via the Maileroo transactional email API and records that
+   the reminder was sent in a local SQLite database so the verifier receives
+   at most one reminder per request.
+
+2. **Token expiry** — on the same schedule it queries the API for pending
+   requests whose token has passed its expiry date and automatically
+   PATCHes their status to `expired`, freeing the resume owner to re-send
+   a fresh verification request.
+
+**Interaction with the API**
+
+The service authenticates to the main API using a pre-shared M2M key
+(`X-API-Key` header). It uses two existing API endpoints:
+
+- `GET /api/verification-requests/?status=pending&older_than=N` — fetch
+  requests that need a reminder
+- `PATCH /api/verification-requests/{id}/` — mark a request as expired
+
+**REST API of the service itself**
+
+The service also exposes its own small Flask REST API on port 5001 so
+operators can inspect scheduler state and trigger jobs manually without
+restarting the process. All `/api/*` endpoints require an
+`X-Service-Key` header. The Swagger UI for this API is served from
+`reminder_service/docs/`.
+*
 
 ---
 
@@ -273,6 +308,69 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 
 :pencil2: *Put your diagram here*
+```
+  ┌───────────────────────────────────────────────────────────────┐
+  │                  Resume Owner's Browser                       │
+  │              (client/index.html  +  app.js)                   │
+  └──────────────────────┬────────────────────────────────────────┘
+                         │  HTTP  ·  Authorization: Bearer <JWT>
+                         │  GET / POST / PATCH / DELETE /api/…
+                         ▼
+  ┌───────────────────────────────────────────────────────────────┐
+  │           RefOnRecord Main API  (port 5000)                   │
+  │           resumeverifier — Flask + SQLAlchemy                 │
+  │                                                               │
+  │   /api/users/            /api/projects/                       │
+  │   /api/experiences/      /api/verification-requests/          │
+  │   /api/shares/           /api/verify/<token>  (verifier link) │
+  └───────────────┬──────────────────────┬────────────────────────┘
+                  │                      │
+    HTTP · X-API-Key                     │ HTTP · X-API-Key
+    GET  pending VRs                     │ PATCH status=expired
+                  │                      │
+                  ▼                      ▼
+  ┌───────────────────────────────────────────────────────────────┐
+  │        Reminder Service  (port 5001)                          │
+  │        reminder_service/service.py                            │
+  │                                                               │
+  │  APScheduler (BackgroundScheduler)                            │
+  │  ├─ send_reminders()   every POLL_INTERVAL seconds            │
+  │  │    GET /api/verification-requests/?status=pending          │
+  │  │                    &older_than=REMINDER_DAYS               │
+  │  │    → skip if already in reminders.db                       │
+  │  │    → send email via Maileroo HTTP API                      │
+  │  │    → record request_id in reminders.db                     │
+  │  │                                                            │
+  │  └─ expire_stale()     every POLL_INTERVAL seconds            │
+  │       GET /api/verification-requests/?status=pending          │
+  │                       &expired=true                           │
+  │       PATCH /api/verification-requests/{id}/                  │
+  │             {"status": "expired"}                             │
+  │                                                               │
+  │  Flask REST API (port 5001)  ·  X-Service-Key auth            │
+  │   GET  /health                  — liveness probe              │
+  │   GET  /api/status              — scheduler state + stats     │
+  │   GET  /api/reminders           — sent-reminder log           │
+  │   POST /api/jobs/reminders/run  — trigger job manually        │
+  │   POST /api/jobs/expiry/run     — trigger job manually        │
+  │                                                               │
+  │  Local SQLite  (reminders.db)                                 │
+  │  ┌──────────────────────────────┐                             │
+  │  │ sent_reminders               │                             │
+  │  │  request_id  │  reminded_at  │                             │
+  │  └──────────────────────────────┘                             │
+  └──────────────────────┬────────────────────────────────────────┘
+                         │  HTTPS · X-API-Key: SENDING_API_KEY
+                         │  POST https://smtp.maileroo.com/send
+                         ▼
+  ┌───────────────────────────────────────────────────────────────┐
+  │              Maileroo  (external email provider)              │
+  └──────────────────────┬────────────────────────────────────────┘
+                         │  reminder email
+                         ▼
+                   Verifier's inbox
+                   (link → /api/verify/<token>?action=verified|rejected)
+```
 
 ---
 ## Auxiliary service implementation

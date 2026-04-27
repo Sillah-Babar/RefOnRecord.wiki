@@ -176,9 +176,9 @@ Draw a diagram of the client layout. Students can use any software they want to 
 <summary>
 :bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
 </summary>
+<img width="1920" height="1080" alt="Switchable Tabs Sign Up and Login" src="https://github.com/user-attachments/assets/d77d3612-7381-4779-938c-ac3fd9ce47c0" />
 
 <bloquote>
-<img width="1920" height="1080" alt="Switchable Tabs Sign Up and Login" src="https://github.com/user-attachments/assets/aed221be-225e-41f7-82fb-406f570b8f43" />
 
 
 </bloquote>

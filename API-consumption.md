@@ -66,16 +66,88 @@ Goal: Job seekers need a way to build structured, verifiable resumes where forme
 
 ### Functional requirements
 
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-099c2fcc-7fff-99c1-a444-7769aa428c01"><p dir="ltr" style="line-height:1.38;background-color:#191a1b;margin-top:0pt;margin-bottom:2pt;padding:-1pt 0pt 0pt 0pt;"></p><div dir="ltr" style="margin-left:0pt;" align="left">
-</bloquote>
 
-</details>
+
+---
+
+# Use Case Descriptions
+
+## UC1 — Register Account
+A new user fills in email, username, and password.  
+The client calls `POST /api/users/`.  
+On success, a toast notification confirms registration and the login tab is shown.
+
+---
+
+## UC2 — Login / Logout
+The user logs in using email and password via `POST /api/auth/login/`.  
+The returned JWT is stored in `localStorage` and attached to all subsequent requests.  
+
+Logout calls `DELETE /api/auth/logout/` to invalidate the token server-side.
+
+---
+
+## UC3 — Manage Resume Projects
+After login, the user sees a dashboard of project cards (`GET /api/users/{uid}/projects/`).  
+
+They can:
+- Create a new project (`POST`)
+- Edit an existing project (`PUT`)
+- Delete a project (`DELETE`)  
+
+A confirmation dialog prevents accidental deletion.
+
+---
+
+## UC4 — Manage Work Experiences
+Inside a project, the user navigates to the **Experiences** tab.  
+
+They can:
+- Add (`POST`)
+- Edit (`PUT`)
+- Delete (`DELETE`) work experience entries  
+
+Each entry shows a verification status badge.  
+The list auto-refreshes every 30 seconds if there are pending verifications.
+
+---
+
+## UC5 — Request Employment Verification
+On an experience card, the user opens the **Verifications** modal.  
+
+They:
+- Enter verifier name, position, and email  
+- Submit via `POST /verification-requests/`  
+
+The API sends the verifier an email with a one-click confirm/reject link.
+
+---
+
+## UC6 — View Verification Status
+The verification modal displays:
+- Status (pending / verified / rejected)
+- Response timestamp
+- Optional verifier comments
+
+---
+
+## UC7 — Share Resume
+In the **Share Links** tab, the user can:
+- Create a share link (`POST /shares/`)
+- Automatically copy the generated URL (`index.html#share/{token}`)  
+- View or delete existing links  
+
+---
+
+## UC8 — View Public Resume (Recruiter)
+Anyone with the share link can:
+- Open the resume in a browser  
+- The client detects `#share/{token}`  
+- Calls `GET /api/shares/{token}/` (no authentication required)  
+
+The resume is rendered with verification badges.  
+A **Print** button uses print-optimized CSS for exporting.
 
 ---
 

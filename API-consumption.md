@@ -73,49 +73,6 @@ Goal: Job seekers need a way to build structured, verifiable resumes where forme
 
 <bloquote>
 <meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-099c2fcc-7fff-99c1-a444-7769aa428c01"><p dir="ltr" style="line-height:1.38;background-color:#191a1b;margin-top:0pt;margin-bottom:2pt;padding:-1pt 0pt 0pt 0pt;"></p><div dir="ltr" style="margin-left:0pt;" align="left">
-<html><head></head><body>
-Feature | HTTP Method | API Resource
--- | -- | --
-Register account | POST | /api/users/
-Login | POST | /api/auth/login/
-Logout | DELETE | /api/auth/logout/
-List resume projects | GET | /api/users/{uid}/projects/
-Create resume project | POST | /api/users/{uid}/projects/
-Edit resume project | PUT | /api/users/{uid}/projects/{pid}/
-Delete resume project | DELETE | /api/users/{uid}/projects/{pid}/
-List work experiences | GET | /api/users/{uid}/projects/{pid}/experiences/
-Add work experience | POST | /api/users/{uid}/projects/{pid}/experiences/
-Edit work experience | PUT | /api/users/{uid}/projects/{pid}/experiences/{eid}/
-Delete work experience | DELETE | /api/users/{uid}/projects/{pid}/experiences/{eid}/
-View verification requests | GET | /api/users/{uid}/projects/{pid}/experiences/{eid}/verification-requests/
-Request verification | POST | /api/users/{uid}/projects/{pid}/experiences/{eid}/verification-requests/
-List share links | GET | /api/users/{uid}/projects/{pid}/shares/
-Create share link | POST | /api/users/{uid}/projects/{pid}/shares/
-Delete share link | DELETE | /api/users/{uid}/projects/{pid}/shares/{sid}/
-View public resume | GET | /api/shares/{token}/
-
-</body></html><html><head></head><body>
-Feature | HTTP Method | API Resource
--- | -- | --
-Register account | POST | /api/users/
-Login | POST | /api/auth/login/
-Logout | DELETE | /api/auth/logout/
-List resume projects | GET | /api/users/{uid}/projects/
-Create resume project | POST | /api/users/{uid}/projects/
-Edit resume project | PUT | /api/users/{uid}/projects/{pid}/
-Delete resume project | DELETE | /api/users/{uid}/projects/{pid}/
-List work experiences | GET | /api/users/{uid}/projects/{pid}/experiences/
-Add work experience | POST | /api/users/{uid}/projects/{pid}/experiences/
-Edit work experience | PUT | /api/users/{uid}/projects/{pid}/experiences/{eid}/
-Delete work experience | DELETE | /api/users/{uid}/projects/{pid}/experiences/{eid}/
-View verification requests | GET | /api/users/{uid}/projects/{pid}/experiences/{eid}/verification-requests/
-Request verification | POST | /api/users/{uid}/projects/{pid}/experiences/{eid}/verification-requests/
-List share links | GET | /api/users/{uid}/projects/{pid}/shares/
-Create share link | POST | /api/users/{uid}/projects/{pid}/shares/
-Delete share link | DELETE | /api/users/{uid}/projects/{pid}/shares/{sid}/
-View public resume | GET | /api/shares/{token}/
-
-</body></html>
 </bloquote>
 
 </details>

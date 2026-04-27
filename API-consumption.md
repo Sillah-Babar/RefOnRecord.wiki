@@ -59,7 +59,8 @@ You must provide a description of the application. You must clarify which are th
 </details>
 
 ---
-:pencil2: *Write here your application description*
+:pencil2: *The RefOnRecord Web Client is a browser-based single-page application (SPA) that provides a complete graphical interface for the RefOnRecord Resume Verifier REST API.
+Goal: Job seekers need a way to build structured, verifiable resumes where former colleagues or managers can independently confirm past work experiences. A verified resume is significantly more trustworthy to recruiters than a self-written one. The client makes this process accessible to any user with a browser*
 
 ---
 
@@ -71,7 +72,84 @@ You must provide a description of the application. You must clarify which are th
 </summary>
 
 <bloquote>
-Provide a use case diagram of your application. For each case, specify which is the API resource/s that cover the given functionality
+<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-099c2fcc-7fff-99c1-a444-7769aa428c01"><p dir="ltr" style="line-height:1.38;background-color:#191a1b;margin-top:0pt;margin-bottom:2pt;padding:-1pt 0pt 0pt 0pt;"></p><div dir="ltr" style="margin-left:0pt;" align="left">
+Feature | HTTP Method | API Resource
+-- | -- | --
+Register account | POST | /api/users/
+Login | POST | /api/auth/login/
+Logout | DELETE | /api/auth/logout/
+List resume projects | GET | /api/users/{uid}/projects/
+Create resume project | POST | /api/users/{uid}/projects/
+Edit resume project | PUT | /api/users/{uid}/projects/{pid}/
+Delete resume project | DELETE | /api/users/{uid}/projects/{pid}/
+List work experiences | GET | /api/users/{uid}/projects/{pid}/experiences/
+Add work experience | POST | /api/users/{uid}/projects/{pid}/experiences/
+Edit work experience | PUT | /api/users/{uid}/projects/{pid}/experiences/{eid}/
+Delete work experience | DELETE | /api/users/{uid}/projects/{pid}/experiences/{eid}/
+View verification requests | GET | .../experiences/{eid}/verification-requests/
+Request verification | POST | .../experiences/{eid}/verification-requests/
+List share links | GET | /api/users/{uid}/projects/{pid}/shares/
+Create share link | POST | /api/users/{uid}/projects/{pid}/shares/
+Delete share link | DELETE | /api/users/{uid}/projects/{pid}/shares/{sid}/
+View public resume | GET | /api/shares/{token}/
+
+</div></b>
+Use Case Diagram
+┌─────────────────────────────────────────────────────────────────────┐
+│                        RefOnRecord Client                           │
+│                                                                     │
+│  ┌──────────────┐    ┌─────────────────────────────────────────┐   │
+│  │              │───▶│ Register Account                        │   │
+│  │              │───▶│ Login / Logout                          │   │
+│  │              │    └─────────────────────────────────────────┘   │
+│  │              │                                                   │
+│  │              │    ┌─────────────────────────────────────────┐   │
+│  │              │───▶│ Create Resume Project                   │   │
+│  │  Resume      │───▶│ Edit Resume Project                     │   │
+│  │  Owner       │───▶│ Delete Resume Project                   │   │
+│  │  (logged in) │    └─────────────────────────────────────────┘   │
+│  │              │                                                   │
+│  │              │    ┌─────────────────────────────────────────┐   │
+│  │              │───▶│ Add Work Experience                     │   │
+│  │              │───▶│ Edit Work Experience                    │   │
+│  │              │───▶│ Delete Work Experience                  │   │
+│  │              │───▶│ Request Employment Verification         │   │
+│  │              │───▶│ View Verification Status & Comments     │   │
+│  │              │    └─────────────────────────────────────────┘   │
+│  │              │                                                   │
+│  │              │    ┌─────────────────────────────────────────┐   │
+│  │              │───▶│ Create Share Link                       │   │
+│  │              │───▶│ Copy Share URL to Clipboard             │   │
+│  └──────────────┘───▶│ Delete Share Link                       │   │
+│                       └─────────────────────────────────────────┘   │
+│                                                                     │
+│  ┌──────────────┐    ┌─────────────────────────────────────────┐   │
+│  │  Recruiter   │───▶│ View Public Resume (via share token)    │   │
+│  │  (public)    │───▶│ Print Resume                            │   │
+│  └──────────────┘    └─────────────────────────────────────────┘   │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+Use Case Descriptions
+UC1 — Register Account
+A new user fills in email, username, and password. The client calls POST /api/users/. On success a toast notification confirms registration and the login tab is shown.
+UC2 — Login / Logout
+The user authenticates with email and password via POST /api/auth/login/. The returned JWT is stored in localStorage and attached to all subsequent requests. Logout calls DELETE /api/auth/logout/ to invalidate the token server-side.
+UC3 — Manage Resume Projects
+After login the user sees a dashboard of project cards (GET /api/users/{uid}/projects/). They can create a new project (POST), open one to edit its details (PUT), or delete it (DELETE). A confirmation dialog prevents accidental deletion.
+UC4 — Manage Work Experiences
+Inside a project the user switches to the Experiences tab. They can add (POST), edit (PUT), and delete (DELETE) work history entries. Each card shows the current verification status badge. The list auto-refreshes every 30 seconds when there are pending verifications.
+UC5 — Request Employment Verification
+On any experience card the user clicks "Verifications" to open a modal showing all verification requests for that experience. They fill in the verifier's name, position, and email and submit (POST .../verification-requests/). The API emails the verifier a one-click confirm/reject link.
+UC6 — View Verification Status
+The same verifications modal lists all requests with their current status (pending / verified / rejected), the verifier's response timestamp, and any comment they left.
+UC7 — Share Resume
+In the Share Links tab the user creates a shareable link (POST .../shares/). The generated URL (index.html#share/{token}) is copied to clipboard automatically. They can also view the public resume directly from the share card or delete the link.
+UC8 — View Public Resume (Recruiter)
+Anyone with the share URL opens it in a browser. The client detects the #share/{token} hash, calls GET /api/shares/{token}/ without authentication, and renders the full resume with verification badges. A Print button triggers browser print using print-optimised CSS.
+
+You can paste this directly into the GitHub wiki page for DL5 — API Consumption.
 
 </bloquote>
 

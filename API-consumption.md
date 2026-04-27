@@ -399,7 +399,7 @@ Provide a diagram that shows how the service communicates with other parts in th
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
 |Auxilary service| Sillah Babar| 8 hr| 
-|Auxilary service test cases|Fajr Naveed| 8 hr| 
+|Wireframing |Fajr Naveed| 6 hr| 
 |Deployment client| Faisal Khan|1 hr| 
 |Client|Faisal Khan|6 hr| 
 |Documentation|all| 3 hr| 

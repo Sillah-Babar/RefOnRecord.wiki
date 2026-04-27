@@ -78,7 +78,6 @@ A new user fills in email, username, and password.
 The client calls `POST /api/users/`.  
 On success, a toast notification confirms registration and the login tab is shown.
 
----
 
 ## UC2 — Login / Logout
 The user logs in using email and password via `POST /api/auth/login/`.  
@@ -86,7 +85,6 @@ The returned JWT is stored in `localStorage` and attached to all subsequent requ
 
 Logout calls `DELETE /api/auth/logout/` to invalidate the token server-side.
 
----
 
 ## UC3 — Manage Resume Projects
 After login, the user sees a dashboard of project cards (`GET /api/users/{uid}/projects/`).  
@@ -98,7 +96,6 @@ They can:
 
 A confirmation dialog prevents accidental deletion.
 
----
 
 ## UC4 — Manage Work Experiences
 Inside a project, the user navigates to the **Experiences** tab.  
@@ -111,7 +108,6 @@ They can:
 Each entry shows a verification status badge.  
 The list auto-refreshes every 30 seconds if there are pending verifications.
 
----
 
 ## UC5 — Request Employment Verification
 On an experience card, the user opens the **Verifications** modal.  
@@ -122,7 +118,6 @@ They:
 
 The API sends the verifier an email with a one-click confirm/reject link.
 
----
 
 ## UC6 — View Verification Status
 The verification modal displays:
@@ -130,7 +125,6 @@ The verification modal displays:
 - Response timestamp
 - Optional verifier comments
 
----
 
 ## UC7 — Share Resume
 In the **Share Links** tab, the user can:
@@ -138,7 +132,6 @@ In the **Share Links** tab, the user can:
 - Automatically copy the generated URL (`index.html#share/{token}`)  
 - View or delete existing links  
 
----
 
 ## UC8 — View Public Resume (Recruiter)
 Anyone with the share link can:

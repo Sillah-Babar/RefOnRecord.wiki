@@ -222,8 +222,6 @@ Draw the screen workflow of your client (which are the possible screens that you
 :pencil2: *
 
 <img width="1094" height="631" alt="Screenshot 2026-04-27 at 22 04 40" src="https://github.com/user-attachments/assets/88d29974-f524-479c-8cec-005bca51629c" />
-
-<img width="1414" height="626" alt="Screenshot 2026-04-27 at 22 06 16" src="https://github.com/user-attachments/assets/f1227316-9fe9-4516-8ca8-5b6f1da9e3d2" />
 <img width="1414" height="626" alt="Screenshot 2026-04-27 at 22 06 16" src="https://github.com/user-attachments/assets/857a46ff-8d53-49b9-a9bd-fe598e096ae1" />
 <img width="1414" height="674" alt="Screenshot 2026-04-27 at 22 08 14" src="https://github.com/user-attachments/assets/9e57adc7-ea21-4b4f-9e2b-99f48ab98034" />
 <img width="1414" height="674" alt="Screenshot 2026-04-27 at 22 08 29" src="https://github.com/user-attachments/assets/4031adac-54be-4b1f-86af-123b6d88a38f" />

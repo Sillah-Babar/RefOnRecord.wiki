@@ -178,7 +178,8 @@ Draw a diagram of the client layout. Students can use any software they want to 
 </summary>
 
 <bloquote>
-Draw the screen workflow of your client (which are the possible screens that you can access from one specific screen?)
+<img width="1920" height="1080" alt="Switchable Tabs Sign Up and Login" src="https://github.com/user-attachments/assets/aed221be-225e-41f7-82fb-406f570b8f43" />
+
 
 </bloquote>
 

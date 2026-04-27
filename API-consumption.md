@@ -167,8 +167,7 @@ Draw a diagram of the client layout. Students can use any software they want to 
 ---
 <img width="1359" height="1157" alt="ddd" src="https://github.com/user-attachments/assets/226523a8-e66c-47de-85e9-8449d6a611d1" />
 
-![alt](url)
-
+ 
 ---
 
 ### Screen workflow

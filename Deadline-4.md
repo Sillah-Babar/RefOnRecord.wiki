@@ -40,3 +40,65 @@ Declaration of AI:
 
 - Used for formatting and fixing grammer
 - Used for debugging when deploying
+
+## Resources allocation
+
+| Task | Student | Estimated Time |
+|---|---|---|
+| OpenAPI spec — auth, user, project endpoints | Faisal | 4 h |
+| OpenAPI spec — experience, verification, share endpoints | Fajr | 4 h |
+| OpenAPI validation & fixing spec errors | Faisal | 2 h |
+| Azure VM setup & SSH configuration | Sillah | 2 h |
+| Gunicorn configuration & systemd/supervisor setup | Sillah | 2 h |
+| Nginx reverse proxy configuration | Sillah | 2 h |
+| Swagger UI static deployment | Sillah | 1 h |
+| Environment variables & .env production setup | Sillah | 1 h |
+| Architecture diagram | Fajr | 1 h |
+| Tools description & wiki report | Faisal | 2 h |
+| Deployment testing & debugging | Sillah | 3 h |
+
+## Reflections
+## DL4 Reflection — Sillah Babar
+
+My main contribution for this deadline was the full deployment of the API
+to the Azure VM. This was my first time setting up a production Linux server
+from scratch and it involved more moving parts than I expected.
+
+The biggest lesson was understanding why the development server cannot be
+used in production. Flask's built-in server is single-threaded, which means
+it can only handle one request at a time. If two users hit the API
+simultaneously, the second one waits until the first finishes. Gunicorn
+solves this by running multiple worker processes in our deployment, 3
+workers so concurrent requests are handled in parallel. I had read this
+in the course material but it did not fully click until I saw the difference
+in practice when testing with two browser tabs open at the same time.
+
+Nginx was also something I had to learn from scratch. The key insight is the
+separation of responsibilities: Nginx serves static files (the Swagger UI
+HTML and the openapi.yaml spec) directly from disk without involving the
+Flask application at all, and only forwards requests that start with /api/
+to Gunicorn. This means documentation browsing never consumes an application
+worker process. 
+
+Supervisor was straightforward once I understood what problem it solves: if
+Gunicorn crashes (due to an out-of-memory error, an unhandled exception in
+a worker, etc.), Supervisor automatically restarts it without any human
+intervention. Without this, a crash at 3am would mean the API is down until
+someone notices. I configured both the main API process and the reminder
+service as Supervisor programs so both restart automatically.
+
+The hardest debugging session was when the API returned 502 Bad Gateway
+through Nginx but worked fine when accessed directly on port 5000. The
+cause was that Gunicorn was bound to 127.0.0.1 (localhost only) but I had
+written the Nginx proxy_pass pointing to the wrong socket path. Reading
+the Nginx error log (/var/log/nginx/error.log) directly on the VM was what
+finally pointed me to the problem, before that I was checking the wrong
+logs entirely.
+
+If I did this again I would set up the deployment environment in the first
+week of the project rather than the last. Several hours were spent fixing
+issues that only appeared on the server (file permissions on the instance
+folder, the DATABASE_URL pointing to a path that did not exist on the VM).
+All of these would have been caught much earlier if the server had been
+running from the start.
+

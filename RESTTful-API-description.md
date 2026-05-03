@@ -313,20 +313,30 @@ This integration eliminates manual data entry, reduces time-to-hire by 3-5 days,
 | Review & Final Editing          | All team members | 2 hours      |
 
 **Total Estimated Time:** 18 hours
-**Reflections**
-*Sillah*
+## **Reflections**
+## *Sillah*
 My main contribution was writing the API overview and the client use-case
 descriptions. The hardest part was framing the system as an API-first design
 rather than describing the UI first. I had to consciously shift my thinking
 from "what does the app do" to "what resources does the API expose and why."
-### DL2 — Database Design
+Looking at the Checkr API for the Related Work section also shaped how I 
+thought about our own design. Checkr uses webhooks to notify clients when 
+a verification completes, whereas we chose a polling approach where the 
+client periodically asks the API for status updates. At the time I did not 
+think deeply about this trade-off, but in hindsight webhooks would have been 
+more efficient — our client polls every 30 seconds regardless of whether 
+anything has changed, which means most of those requests return the same 
+data. A webhook would only fire when the verifier actually responds. This is 
+something I would reconsider if we were building the system for real 
+production use.
 
-I wrote the SQLAlchemy models and the SQL schema. The most valuable thing I
-learned here was setting ON DELETE behaviour explicitly on every foreign key.
-At first I assumed SQLite would handle it, but SQLite silently ignores foreign
-key constraints unless PRAGMA foreign_keys = ON is set. I also learned that
-the ORM model and the migration must agree — when I added a nullable column
-to a model without a default, the existing rows in the dev database broke the
-app. I would structure the populate_database script to be idempotent from the
-beginning next time, rather than adding that as an afterthought.
+I also underestimated how important the "imaginary architecture" framing was. 
+Writing about the email service and the frontend as separate components forced 
+me to think about what the API should own versus what belongs elsewhere. For 
+example, I initially assumed the API should format and send the verification 
+email itself, but once I described an email microservice as a separate 
+component it became obvious that the API should only store the verification 
+request and let another service handle delivery. That separation made the API 
+simpler and is the reason the reminder service we built in DL5 could be added 
+without changing any of the core API code.
 

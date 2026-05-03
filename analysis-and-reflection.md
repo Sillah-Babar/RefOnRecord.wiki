@@ -121,8 +121,30 @@ Discuss in this section the things that you would have done differently if you s
 
 ---
 
+**Set up deployment in week one, not week five.**
+Almost every deployment problem we hit wrong database path, missing 
+environment variables, Nginx proxy misconfiguration, would have been caught 
+immediately if the server had been running from the start. Instead, we 
+discovered all of them under deadline pressure.
 
-:pencil2: *Write here your text*
+**Design services as services from the start.**
+Converting the reminder script into a REST API late in the project caused 
+avoidable refactoring. Starting with Flask and BackgroundScheduler would 
+have taken the same time initially and saved hours of rework later.
+
+**Testability forces better design.**
+Writing tests for the reminder service forced us to make the database path 
+injectable via a module-level variable. That small change which we would 
+not have made without tests is what made 42 tests run cleanly against a 
+temporary database. Good design and testability consistently pushed in the 
+same direction throughout the project.
+
+**Read error logs, not just the terminal.**
+Several hours of debugging were wasted looking at the wrong output. The 
+actual errors were in `/var/log/nginx/error.log` and Supervisor's log files 
+on the VM. Checking the right log immediately would have cut debugging time 
+significantly.
+
 ---
 
 
@@ -142,7 +164,42 @@ Comment where you encountered the main difficulties while doing your project wor
 
 ---
 
-:pencil2: *Write here your text*
+**Most difficult parts**
+
+The deployment was the hardest part overall, not because any single step was 
+complex but because the number of moving parts, Nginx, Gunicorn, Supervisor, 
+environment variables, file permissions, SQLite paths meant that a mistake 
+in any one of them produced a generic 502 error with no obvious cause.
+
+The Werkzeug auto-reloader bug was the most frustrating problem to diagnose.
+The reminder service appeared to work correctly in isolation but was sending
+duplicate emails in practice. There was no error message, no crash, and no
+obvious indication that anything was wrong the only symptom was that
+verifiers received two emails instead of one. The root cause turned out to
+be that Werkzeug imports the module twice when the reloader is active,
+starting two independent schedulers that both ran on the same interval.
+Finding this required understanding how Werkzeug works internally rather
+than just reading the application logs, which was a level of debugging I
+had not done before.
+
+
+**Easiest parts**
+
+The verification resource implementation was straightforward once the 
+database relationships were in place. The logic of creating a verification 
+request, sending an email via Maileroo, and updating the status when the 
+verifier responded followed a clear linear flow that mapped directly to the 
+API endpoints without any ambiguity.
+
+The Maileroo integration was also simpler than expected. The HTTP API only 
+requires a POST request with the email fields and an API key in the header — 
+there is no complex authentication flow or SDK to learn. Once the credentials 
+were configured in the .env file the emails were working within an hour.
+
+Writing the OpenAPI specification was tedious but not difficult. The patterns 
+for documenting request bodies, response schemas, and error codes are 
+repetitive once you understand the structure, and the Swagger Editor gave 
+immediate visual feedback when something was wrong.
 
 ---
 
@@ -161,15 +218,24 @@ Make sincere comments about the course. How this course could be improved? What 
 </details>
 
 ---
+The deadline structure worked well because each deadline built directly on
+the previous one. Nothing felt disconnected and by the end the whole system
+made sense as a single coherent thing rather than five separate assignments.
 
-:pencil2: *Write here your text*
+Requiring a real test suite with coverage targets was the most useful
+requirement. Writing tests forced us to think about edge cases we would have
+completely missed otherwise.
+
 ---
 
 ## Resources allocation
-|**Task** | **Student**|**Estimated time**|
-|:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+
+| Task | Student | Estimated Time |
+|---|---|---|
+| Future Work section | Sillah Babar | 1 h |
+| Lessons Learnt section | Sillah Babar, Faisal Khan, Fajr Naveed | 2 h |
+| Comments about the project — difficult parts | Sillah Babar | 1 h |
+| Comments about the project — easy parts | Faisal Khan | 1 h |
+| Individual reflections (per deadline) | Sillah Babar, Faisal Khan, Fajr Naveed | 3 h |
+| Final review & editing | Sillah Babar, Faisal Khan, Fajr Naveed | 1 h |
+

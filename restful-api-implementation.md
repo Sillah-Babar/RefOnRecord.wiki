@@ -386,3 +386,22 @@ Deletes the session row from the database, so the token becomes invalid immediat
 
 
 Additionally we used it to generate diagram in readme and dummy values for our tests
+## Reflections
+
+## Reflections
+## Sillah
+I implemented the majority of the API: URL converters, JWT authentication,
+all CRUD resources for users, projects, experiences and shares, JSON schema
+validation, caching, and HATEOAS link serialisation.
+
+The caching work was more subtle than I expected. I initially cached GET
+responses without thinking about cache invalidation, so editing a project
+would leave stale data in the cache. Fixing this taught me that cache
+invalidation is not optional — every write endpoint must explicitly clear the
+relevant cached keys. I am glad we used Flask-Caching after meeting suggestions 
+because it made the invalidation explicit and testable.
+
+Running PyLint was also more useful than I expected. It caught an import
+ordering bug (load_dotenv() was placed between stdlib and third-party imports)
+that would have been easy to miss in review. Reaching 10.00/10 required
+understanding the reason behind each warning, not just suppressing them.

@@ -77,8 +77,32 @@ Explain how you would improve your RESTful API and your client application. Try 
 ---
 
 
+**Webhook notifications instead of polling**
+The client currently polls the API every 30 seconds to check whether a 
+verification request has been approved or rejected. This is wasteful — most 
+of those requests return unchanged data. A proper improvement would be to 
+add a webhook system where the API sends a POST request to a registered 
+callback URL when a verification status changes. The client could then update 
+the UI instantly rather than waiting for the next poll cycle.
 
-:pencil2: *Write here your text*
+**Token refresh**
+Currently when a JWT expires the user is silently logged out and has to sign 
+in again. A refresh token system would let the client obtain a new access 
+token in the background without interrupting the user's session.
+
+**Rate limiting**
+The API has no rate limiting on any endpoint. The verification email endpoint 
+in particular could be abused to send large volumes of emails. Adding 
+per-user rate limits on POST endpoints that trigger emails would be a 
+necessary step before any real production use.
+
+**Premium tier features**
+The database schema already has a tier column on the User model but the 
+application never uses it. A natural extension would be to enforce limits 
+based on tier for example, free users can have at most three resume 
+projects, premium users have unlimited projects and access to analytics on 
+share link views.
+
 
 ---
 

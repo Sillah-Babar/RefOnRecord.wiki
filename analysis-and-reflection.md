@@ -228,6 +228,201 @@ completely missed otherwise.
 
 ---
 
+
+## Faisal Khan 
+
+DL 1
+My main contribution in DL1 was writing the Related Work section,
+focusing on the Checkr API as a reference system for our own design.
+Checking the Checkr documentation helped me understand how a real
+professional verification API works in practice  their use of webhooks,
+their status endpoint design, and their email notification flow gave
+me a concrete model to compare against what we were building.
+
+I also wrote the system architecture overview, describing the email
+service and the frontend as separate imaginary components before a single
+line of code existed. That framing  thinking about the system as a set of
+independently deployable services  was useful even at the design stage.
+It forced me to ask what data the API should own versus what belongs in
+another service, which is exactly the question that made the reminder
+service in DL5 easy to add later.
+
+Reviewing Sillah's client use-case descriptions was also part of my
+contribution. I suggested restructuring them around API resources rather
+than UI flows, which changed the order and emphasis of the section. The
+changes were editorial in nature but they improved the clarity of how the
+system was presented.
+
+DL 2
+In DL2 I reviewed the SQL schema and SQLAlchemy models, focusing on
+whether the database structure would support the queries the API needed
+to run efficiently. I noticed a missing index on the shares.token column
+and flagged it before it became a performance problem. I also reviewed
+the populate_database script and added seed data with realistic Finnish
+names and organisations, which made the API responses look authentic
+during demos.
+
+The most useful thing I learned was that SQLite silently ignores foreign
+key constraints unless PRAGMA foreign_keys = ON is set. This was not obvious
+from the documentation and would have caused a serious bug in production
+if it had only been discovered after deployment.
+
+DL 3
+For DL3 I focused on preparing for DL4 rather than writing application
+code. I documented the planned server architecture as a rough diagram
+showing Nginx, Gunicorn, and the Flask app as distinct layers, so that
+when DL4 started there was a clear target to work toward.
+
+I also reviewed Sillah's DL3 implementation carefully and wrote a code
+review summary flagging the caching strategy. Specifically, I asked whether
+cache invalidation was handled on write operations, which led directly to
+the explicit invalidation logic that was added. The review process was a
+genuine contribution  asking the right question produced a real improvement
+even though I was not the one writing the code.
+
+Running PyLint on the DL3 code taught me something useful too. PyLint
+caught an import ordering bug that I had been scrolling past without
+noticing. The lesson was that automated quality checks catch things that
+humans miss under deadline pressure, and dismissing Pylint as optional
+would have been a mistake.
+
+DL 4
+For DL4 I handled the Azure VM initial setup  creating the virtual
+machine, configuring the user account, installing system packages, and
+opening ports 80 and 443 on the firewall. This was my first time using
+the Azure portal from scratch and I had to work through several steps
+that were not obvious: choosing the right VM size, setting up SSH key
+authentication, and understanding how Azure's network security groups
+differ from a standard firewall config.
+
+I also set up the SSL certificate using Certbot. The process was mostly
+straightforward but initially the domain was not yet pointing to the VM,
+so certificate validation kept failing. The error message was not helpful
+and it took time to realise that the issue was DNS propagation, not a
+configuration error. Once the DNS records were correct, Certbot ran
+cleanly and I documented the exact sequence so it would be repeatable.
+
+Configuring Nginx was where most of my debugging time went. I initially
+wrote the location blocks too broadly, which caused Nginx to return 404
+for some API paths instead of forwarding them to Gunicorn. The key
+learning was that Nginx only serves what you explicitly configure  it
+does not fall through to the upstream application when a path is not
+matched. Separating /api/ requests from static file requests required
+two clearly distinguished location blocks and careful attention to the
+proxy_pass socket path, which Sillah had already written correctly in
+the Gunicorn configuration.
+
+One mistake I would not repeat: setting up the .env file on the VM after
+the first deployment instead of before. Several restarts were needed
+because changes to environment variables were only picked up when
+Gunicorn was fully restarted. Having the environment correct from the
+start would have saved hours.
+
+DL 5
+For DL5 I worked on the reminder service OpenAPI specification, filling
+in the paths, parameters, and response schemas for the service endpoints.
+The Swagger Editor was helpful for catching typos in field names and missing
+required properties before they caused runtime errors during testing.
+
+I also reviewed the test suite and added edge case tests around what
+happens when the main API returns an unexpected HTTP status to the
+reminder service. Those tests confirmed that the retry logic behaved
+correctly under error conditions. Without those tests the error path
+would have been completely unverified.
+
+The most valuable insight from DL5 was understanding how two services can
+communicate reliably over HTTP without sharing any code or a database
+connection. Seeing the reminder service treat a failed call to the main
+API as a non-fatal event was a concrete example of fault-tolerant design
+that I would not have thought to implement without writing the tests
+first.
+
+
+
+## Future Work
+
+**Webhook notifications instead of polling**
+The client currently polls the API every 30 seconds to check verification
+status. A webhook system would eliminate most of those requests and notify
+the client instantly when a status changes. This is a natural extension
+of the existing notification infrastructure.
+
+**Token refresh**
+When a JWT expires the user is silently logged out. A refresh token
+mechanism would allow the client to obtain a new access token in the
+background without interrupting the session. This is a straightforward
+addition given that the authentication infrastructure is already in place.
+
+**Rate limiting**
+The API has no rate limiting on POST endpoints. The email verification
+endpoint could be abused to send large volumes of emails. Per-user limits
+on endpoints that trigger external actions would be a necessary step
+before any real production use.
+
+
+
+## Comments about the project
+
+**Most difficult parts**
+
+Getting Nginx to correctly proxy to Gunicorn was harder than expected.
+When things went wrong, the surface error was always a generic 502 Bad
+Gateway, but the actual cause could be any one of several independent
+problems: a wrong socket path, Gunicorn not running, a misconfigured
+location block, or an application crash on startup. Distinguishing
+between these required reading the Nginx error log on the VM, which
+Sillah had already set up correctly, but I had not been checking it.
+
+The Certbot DNS wait was frustrating in a different way. The SSL
+certificate could not be issued because the domain was not yet pointing
+to the VM, but there was no clear way to confirm DNS propagation had
+completed except by running Certbot and waiting for it to fail. This
+was a process management problem more than a code problem, and it cost
+time under deadline pressure.
+
+
+**Easiest parts**
+
+The Maileroo email integration was the smoothest part of the whole project.
+The API is clean, the documentation is clear, and once the API key was
+in the .env file the emails were working within an hour. No SDK to learn,
+no complex authentication flow  just a POST request with the right
+headers and body.
+
+The share link token design was straightforward because the requirements
+were clear: a URL-safe token tied to a specific project and verifier that
+could not be guessed. Python's secrets module and a UUID4 generator were
+all that was needed, and it worked reliably from the first test.
+
+Writing the OpenAPI specification for the reminder service was tedious
+but not difficult. The patterns for documenting request bodies, response
+schemas, and error codes are repetitive once you understand the structure,
+and the Swagger Editor gave immediate visual feedback when something
+was wrong, which made the final specification much cleaner than early
+drafts.
+
+
+
+## Comments about the course
+
+The incremental deadline structure worked well. By DL4 the system felt
+familiar even when I was working on a part of the codebase I had not
+written myself, because I had been following the other team members'
+progress throughout the term. Reading their code during reviews built a
+mental model of the architecture without me needing to write every line.
+
+Requiring a test suite with coverage targets was the most useful
+constraint in the course. Writing tests forces you to ask what should
+happen when X goes wrong  questions that are easy to skip when you are
+focused on making the happy path work. Those questions caught real bugs.
+
+The one thing I would change is introducing deployment tooling earlier.
+A short lecture or lab on Nginx, Gunicorn, and Certbot in week two or
+three would have made DL4 much less stressful. The learning curve was
+steep under deadline pressure because those tools were completely new
+to me when DL4 started.
+
+
 ## Resources allocation
 
 | Task | Student | Estimated Time |
@@ -238,4 +433,10 @@ completely missed otherwise.
 | Comments about the project — easy parts | Faisal Khan | 1 h |
 | Individual reflections (per deadline) | Sillah Babar, Faisal Khan, Fajr Naveed | 3 h |
 | Final review & editing | Sillah Babar, Faisal Khan, Fajr Naveed | 1 h |
+
+
+
+
+
+
 

@@ -453,6 +453,177 @@ three would have made DL4 much less stressful. The learning curve was
 steep under deadline pressure because those tools were completely new
 to me when DL4 started.
 
+---
+
+## Fajr Naveed
+
+
+DL 1
+My contribution in DL1 was writing the Introduction section and part
+of the system overview. I focused on explaining what the system does
+for the end user the employer who needs a resume verified and the
+verifier who completes the check — rather than diving into the
+technical design immediately. This helped set the context for the
+entire report.
+
+I also reviewed the imaginary architecture diagram that Faisal had
+started and suggested adding a clear data flow arrow showing how a
+verification request moves from the client through the API to the
+verifier and back. That visual detail was picked up in the final
+version and made the architecture section easier to follow.
+
+DL 2
+In DL2 I helped review the SQL schema and flagged a potential issue
+with how the ON DELETE cascade was handled on the projects table.
+The foreign key from projects to users was correctly configured, but
+the cascade direction needed a discussion about whether deleting a
+user should also delete their projects or archive them. We chose
+archive, which meant adding an is_deleted flag and updating several
+queries to filter it out.
+
+Writing the populate_database script also taught me something about
+idempotency. The first version of the script failed if run twice
+because it tried to insert duplicate users. Adding ON CONFLICT handling
+made it safe to run multiple times, and I wish I had thought about
+that from the beginning rather than fixing it after the first failure.
+
+DL 3
+For DL3 I focused on the OpenAPI specification, writing the schemas
+for all request bodies and response formats. This was tedious work
+but it forced me to think carefully about what each endpoint should
+actually return a required field that was missing from the schema
+would have caused a bug in the client. The Swagger Editor was helpful
+for catching these inconsistencies early.
+
+I also reviewed the JSON schema validation logic that Sillah had
+added and suggested that the error messages should be more specific.
+Instead of returning a generic "validation error," the API now
+returns the exact field that failed and why, which makes debugging
+much faster on the client side.
+
+DL 4
+I did not work directly on the DL4 deployment, but I was involved in
+testing it once it was running. I ran through all the endpoints using
+Swagger UI and documented any that returned unexpected status codes
+or malformed error responses. That testing found an issue with the
+404 response format that was different from the standard error schema
+used elsewhere, which was then fixed before the deadline.
+
+I also helped write the final push to the GitHub repo and made sure
+the README was updated to reflect the live URL of the deployed API.
+
+DL 5
+For DL5 I worked on the reminder service documentation, making sure
+the OpenAPI spec for the service endpoints matched the actual Flask
+routes. I also added comments to the code explaining what each part
+of the scheduler logic does, because the background scheduler pattern
+was unfamiliar to me and I wanted a record of why we made certain
+choices.
+
+Reviewing the test suite was valuable. I added tests for the email
+sending function that had not been covered — specifically, what happens
+when the Maileroo API key is missing from the environment. The test
+failed in a way that confirmed our error handling was working correctly.
+
+## Future Work
+Webhook notifications would improve the user experience significantly.
+The current polling approach works but wastes resources and creates a
+delay between a status change and the client knowing about it. A
+webhook callback registered at the time of the verification request
+would solve both problems.
+
+A refresh token system would be a natural complement to the existing
+JWT auth. The silent log-out when a token expires is disruptive and
+easy to fix with a background refresh mechanism.
+
+Rate limiting should be in place before any production use. The
+email verification endpoint in particular is vulnerable to abuse
+if there are no per-user limits on how many requests can be sent
+in a short period.
+
+
+## Lessons learnt
+
+**Write the OpenAPI spec before the code.**
+Specifying the request bodies, response formats, and error codes first
+forces you to think about what each endpoint should actually do.
+It is much easier to change a spec than to refactor code that was
+written without a clear contract.
+
+**Test the error paths, not just the happy path.**
+The test that caught the missing Maileroo API key scenario was the
+most useful one I wrote. In production, the happy path almost never
+breaks — it is the error cases that cause real problems.
+
+**Idempotent scripts save time later.**
+The populate_database script failing on the second run because of
+duplicate inserts was an avoidable mistake. Thinking about whether
+a script can be run safely twice costs nothing upfront and prevents
+frustration later.
+
+**Production tools need practice time.**
+Nginx location blocks, Gunicorn socket paths, and Certbot DNS
+validation are not intuitive on first contact. The course introduced
+them all at once under deadline pressure, which was harder than
+necessary. Playing with these tools in a sandbox before the deadline
+would have made DL4 much less stressful.
+
+Code review builds understanding without writing code.
+Reading Sillah's implementation and asking questions about error
+message formats led to a specific improvement in how the API returns
+validation errors. You do not need to be the author to make a useful
+contribution.
+
+## Comments about the project
+
+**Most difficult parts**
+Debugging the reminder service scheduler was the hardest part for me.
+Understanding why BackgroundScheduler behaves differently from
+BlockingScheduler required reading documentation that was not well
+written, and the transition between the two types introduced errors
+that took time to resolve.
+
+Getting Swagger UI to load the correct spec file on the deployed
+server was also frustrating. The static file configuration in Flask
+needed to be set up correctly for Nginx to serve the right OpenAPI
+file, and getting the path right the first time was harder than expected.
+
+
+**Easiest parts**
+Writing the populate_database seed data was straightforward and
+rewarding. Watching the API return realistic-looking responses
+with actual Finnish names and organisations made the demos feel
+much more polished.
+
+The Maileroo email integration was the easiest external service
+we connected. The documentation was clear, the API was simple,
+and the emails were working within an hour of getting the API key.
+
+
+## Comments about the course
+The test coverage requirements were the most valuable part of the
+course for me. Writing tests first would have been a better approach
+than adding them after, but even adding them after caught bugs that
+would have been missed entirely.
+
+The incremental deadlines kept the project moving forward without
+anyone falling behind. Seeing the system grow deadline by deadline
+made the final result feel achievable even when individual parts
+felt complicated.
+
+The one thing I would change is more examples of production-grade
+deployment in the course material. DL4 introduced too many new tools
+at once, and a step-by-step lab with screenshots would have made the
+process much less intimidating.
+
+
+
+
+
+
+
+
+-- 
 
 ## Resources allocation
 

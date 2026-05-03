@@ -360,6 +360,37 @@ on endpoints that trigger external actions would be a necessary step
 before any real production use.
 
 
+## Lessons Learnt 
+
+
+**Write tests before you refactor.**
+Without tests forcing us to make the database path injectable, the
+reminder service refactoring would have been messier. The tests were
+not a constraint — they were what kept the design clean.
+
+**Use UTC everywhere in schedulers.**
+A naive datetime object and a server in the wrong time zone produced
+a scheduler firing at the wrong time. Everything UTC internally,
+convert to local time only at the display layer.
+
+**Check the right log immediately.**
+The application console was useless for the 502 errors. The actual
+cause was in /var/log/nginx/error.log on the VM. Always check
+server-side logs first.
+
+**Azure and DNS need time before Certbot.**
+The SSL certificate could not validate because the domain was not yet
+pointing to the VM. DNS propagation is not instant and needs to be
+accounted for in the deadline plan.
+
+**Code review is a real contribution.**
+Asking the right question during review — does cache invalidation
+happen on writes? — produced a fix that the author had not considered.
+Reviewing code builds architecture understanding even when you are
+not writing it yourself.
+
+
+
 
 ## Comments about the project
 

@@ -403,3 +403,31 @@ Provide a diagram that shows how the service communicates with other parts in th
 |Deployment client| Faisal Khan|1 hr| 
 |Client|Faisal Khan|3 hr| 
 |Documentation|all| 3 hr| 
+
+## Reflections
+## Sillah Babar
+One thing that surprised me was how much the auxiliary service behaved like
+a real production microservice even at this small scale. It has its own
+database (reminders.db) completely separate from the main API's database,
+its own authentication scheme (X-Service-Key instead of JWT), and its own
+OpenAPI specification. The two services never share a database connection or
+import each other's code the only way they communicate is over HTTP using
+the M2M API key. This forced me to think about what happens when the main
+API is temporarily down: the reminder service just logs the error and waits
+for the next scheduled run rather than crashing. That kind of fault tolerance
+is something I would not have thought about if the reminder logic had just
+been a function inside the main API.
+
+### What I would do differently
+
+   Design the auxiliary service as a service from the start, not a script.
+   The original reminder logic was a simple Python script with a 
+   BlockingScheduler — it ran, did its job, and blocked the terminal. 
+   Converting it into a Flask REST API later meant rewriting the scheduler 
+   type (BlockingScheduler to BackgroundScheduler), reorganising all the 
+   imports to satisfy Pylint, and adding threading locks that were never 
+   needed in a single-threaded script. None of this was difficult in 
+   isolation, but each change introduced a new problem to debug. If I had 
+   started with the mindset that this was a service, something that runs 
+   permanently, exposes endpoints, and needs to be observable  the 
+   architecture would have been right from the first line of code.

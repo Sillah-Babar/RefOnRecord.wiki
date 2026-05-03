@@ -405,3 +405,15 @@ The code repository must contain:
 | Review & Testing | All team members | 3 hours |
 | **Total** | | **22 hours** |
 
+## Reflections
+## Sillah
+
+I wrote the SQLAlchemy models and the SQL schema. The most valuable thing I
+learned here was setting ON DELETE behaviour explicitly on every foreign key.
+At first I assumed SQLite would handle it, but SQLite silently ignores foreign
+key constraints unless PRAGMA foreign_keys = ON is set. I also learned that
+the ORM model and the migration must agree — when I added a nullable column
+to a model without a default, the existing rows in the dev database broke the
+app. I would structure the populate_database script to be idempotent from the
+beginning next time, rather than adding that as an afterthought.
+

@@ -313,6 +313,8 @@ This integration eliminates manual data entry, reduces time-to-hire by 3-5 days,
 | Review & Final Editing          | All team members | 2 hours      |
 
 **Total Estimated Time:** 18 hours
+## **AI Usage**
+AI was used for fixing grammer mistakes and formatting
 ## **Reflections**
 ## *Sillah*
 My main contribution was writing the API overview and the client use-case

@@ -313,3 +313,20 @@ This integration eliminates manual data entry, reduces time-to-hire by 3-5 days,
 | Review & Final Editing          | All team members | 2 hours      |
 
 **Total Estimated Time:** 18 hours
+**Reflections**
+*Sillah*
+My main contribution was writing the API overview and the client use-case
+descriptions. The hardest part was framing the system as an API-first design
+rather than describing the UI first. I had to consciously shift my thinking
+from "what does the app do" to "what resources does the API expose and why."
+### DL2 — Database Design
+
+I wrote the SQLAlchemy models and the SQL schema. The most valuable thing I
+learned here was setting ON DELETE behaviour explicitly on every foreign key.
+At first I assumed SQLite would handle it, but SQLite silently ignores foreign
+key constraints unless PRAGMA foreign_keys = ON is set. I also learned that
+the ORM model and the migration must agree — when I added a nullable column
+to a model without a default, the existing rows in the dev database broke the
+app. I would structure the populate_database script to be idempotent from the
+beginning next time, rather than adding that as an afterthought.
+
